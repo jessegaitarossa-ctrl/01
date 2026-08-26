@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Estoque</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            color: #333;
+            margin-top: 0;
+        }
+
+        .summary-box {
+            background: #e9ecef;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .summary-box span {
+            font-weight: bold;
+            color: #0d6efd;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #0d6efd;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #0b5ed7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+        }
+
+        .badge-entrada {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .badge-saida {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Controle de Estoque</h1>
+    
+    <div class="summary-box">
+        Saldo Atual de Produtos: <span id="totalEstoque">0</span> unidades
+    </div>
+
+    <h2>Registrar Movimentação</h2>
+    <form id="movimentoForm" class="form-group">
+        <input type="text" id="produto" placeholder="Nome do Produto" required>
+        <input type="number" id="quantidade" placeholder="Qtd" min="1" required>
+        <select id="tipo">
+            <option value="Entrada">Entrada</option>
+            <option value="Saída">Saída</option>
+        </select>
+        <button type="submit">Salvar</button>
+    </form>
+
+    <h2>Histórico de Movimentações</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Data/Hora</th>
+                <th>Produto</th>
+                <th>Tipo</th>
+                <th>Quantidade</th>
+            </tr>
+        </thead>
+        <tbody id="tabelaHistorico">
+            <!-- Os registros aparecerão aqui -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    let saldoTotal = 0;
+
+    const form = document.getElementById('movimentoForm');
+    const inputProduto = document.getElementById('produto');
+    const inputQuantidade = document.getElementById('quantidade');
+    const selectTipo = document.getElementById('tipo');
+    const tabelaHistorico = document.getElementById('tabelaHistorico');
+    const displayTotal = document.getElementById('totalEstoque');
+
+    form.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const produto = inputProduto.value;
+        const quantidade = parseInt(inputQuantidade.value);
+        const tipo = selectTipo.value;
+        const dataHora = new Date().toLocaleString('pt-BR');
+
+        // Validação de saída maior que o saldo
+        if (tipo === 'Saída' && quantidade > saldoTotal) {
+            alert('Erro: Quantidade de saída maior do que o saldo em estoque!');
+            return;
+        }
+
+        // Atualiza saldo
+        if (tipo === 'Entrada') {
+            saldoTotal += quantidade;
+        } else {
+            saldoTotal -= quantidade;
+        }
+        displayTotal.textContent = saldoTotal;
+
+        // Adiciona linha na tabela
+        const novaLinha = document.createElement('tr');
+        const classeTipo = tipo === 'Entrada' ? 'badge-entrada' : 'badge-saida';
+
+        novaLinha.innerHTML = `
+            <td>${dataHora}</td>
+            <td>${produto}</td>
+            <td class="${classeTipo}">${tipo}</td>
+            <td>${quantidade}</td>
+        `;
+
+        tabelaHistorico.prepend(novaLinha);
+
+        // Limpa o formulário
+        form.reset();
+    });
+</script>
+
+</body>
+</html>
